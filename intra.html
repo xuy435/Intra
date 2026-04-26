@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>INTRA</title>
+<link rel="icon" type="image/png" href="square.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:#f0ede6;font-family:"Space Mono",monospace;color:#3d3830;overflow:hidden;}
+#boot{position:fixed;inset:0;background:#f0ede6;display:flex;flex-direction:column;justify-content:center;padding:4rem;z-index:99;transition:opacity 0.8s ease;}
+#boot.out{opacity:0;pointer-events:none;}
+.bl{font-size:12px;color:#9a9080;letter-spacing:0.08em;line-height:2.2;opacity:0;transform:translateY(5px);transition:opacity 0.3s ease,transform 0.3s ease;}
+.bl.on{opacity:1;transform:none;}
+.bl.big{font-size:24px;color:#3d3830;font-weight:700;letter-spacing:0.2em;margin-top:1rem;}
+.blink{display:inline-block;width:10px;height:16px;background:#9a9080;vertical-align:middle;animation:blink 1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+#app{display:flex;flex-direction:column;height:100vh;opacity:0;transition:opacity 0.8s ease;}
+#app.on{opacity:1;}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:0 28px;height:64px;background:#e2e0da;flex-shrink:0;border-bottom:0.5px solid #c8c4bc;}
+.topbar-title img{height:36px;width:auto;display:block;mix-blend-mode:multiply;}
+.topbar-meta{font-size:9px;color:#9a9080;letter-spacing:0.1em;text-align:right;line-height:1.9;}
+.ticker{background:#d8d4cc;overflow:hidden;white-space:nowrap;height:28px;display:flex;align-items:center;flex-shrink:0;}
+.ticker-inner{display:inline-block;font-size:9px;letter-spacing:0.1em;color:#7a7268;animation:tick 32s linear infinite;}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.trow{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #d0c8bc;flex-shrink:0;}
+.th{padding:10px 14px 10px;border-right:0.5px solid #d0c8bc;}
+.th:last-child{border-right:none;}
+.th-code{font-size:11px;font-weight:700;letter-spacing:0.14em;color:#3d3830;}
+.th-name{font-size:8px;color:#9a9080;letter-spacing:0.1em;margin-top:2px;line-height:1.5;}
+.th-desc{font-size:8px;color:#b0a898;letter-spacing:0.04em;margin-top:5px;line-height:1.6;font-style:italic;}
+.th-bar{height:2px;margin-top:8px;}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);flex:1;overflow:hidden;}
+.col{overflow-y:auto;overflow-x:hidden;border-right:0.5px solid #d0c8bc;padding:10px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#d0c8bc transparent;}
+.col:last-child{border-right:none;}
+.col::-webkit-scrollbar{width:3px;}
+.col::-webkit-scrollbar-thumb{background:#d0c8bc;}
+.sq-wrap{position:relative;width:100%;aspect-ratio:1/1;flex-shrink:0;overflow:hidden;}
+.sq{position:absolute;inset:0;overflow:hidden;}
+
+.hp{position:absolute;inset:0;background:rgba(22,18,14,0.93);opacity:0;transition:opacity 0.18s ease;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 11px;z-index:10;pointer-events:none;}
+.sq-wrap:hover .hp{opacity:1;}
+.h-id{font-size:8px;color:#786860;letter-spacing:0.1em;margin-bottom:2px;}
+.h-type{font-size:9px;font-weight:700;color:#f0ede6;letter-spacing:0.07em;margin-bottom:6px;line-height:1.4;}
+.h-fields{display:flex;flex-direction:column;gap:3px;}
+.h-row{display:flex;justify-content:space-between;font-size:8px;letter-spacing:0.05em;}
+.h-k{color:#786860;}
+.h-v{color:#c8c0b8;font-weight:700;}
+.h-dots{display:inline-flex;gap:2px;vertical-align:middle;}
+.hdot{width:5px;height:5px;border:0.5px solid #605850;display:inline-block;}
+.hdot.on{background:#c8c0b8;border-color:#c8c0b8;}
+</style>
+</head>
+<body>
+<div id="boot">
+  <div class="bl" id="b0">SYSTEM ID: INTRA-0 ————————————————</div>
+  <div class="bl" id="b1">DOMESTIC REGISTRY OF AFFECTIVE ENTITIES</div>
+  <div class="bl" id="b2">EDITION 01 · 2026</div>
+  <div class="bl" id="b3">————————————————————————————————</div>
+  <div class="bl" id="b4">LOADING UNIT CLASSIFICATIONS...</div>
+  <div class="bl" id="b5">CPU  COMPANION UNIT .......... <span style="color:#7ec8a0">OK</span></div>
+  <div class="bl" id="b6">DSP  DISPLAY UNIT ............ <span style="color:#7ec8a0">OK</span></div>
+  <div class="bl" id="b7">MOB  MOBILE UNIT ............. <span style="color:#7ec8a0">OK</span></div>
+  <div class="bl" id="b8">FNP  FUNCTIONAL PROXY ........ <span style="color:#7ec8a0">OK</span></div>
+  <div class="bl" id="b9">ARC  ARCHIVE UNIT ............ <span style="color:#7ec8a0">OK</span></div>
+  <div class="bl" id="b10" style="margin-top:0.6rem">38 RESIDENTS CLASSIFIED</div>
+  <div class="bl big" id="b11">INTRA <span class="blink"></span></div>
+</div>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title"><img src="intra-title.png" alt="INTRA"/></div>
+    <div style="display:flex;align-items:center;gap:16px;">
+    <div class="topbar-meta">DOMESTIC REGISTRY OF AFFECTIVE ENTITIES<br>SYSTEM ID: INTRA-0 · EDITION 01 · 2026 · 38 RESIDENTS</div>
+    <button onclick="document.getElementById('about').style.display='flex'" style="width:28px;height:28px;border:0.5px solid #9a9080;background:transparent;color:#9a9080;font-family:'Space Mono',monospace;font-size:13px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">?</button>
+  </div>
+  </div>
+  <div class="ticker">
+    <span class="ticker-inner">CPU COMPANION UNIT &nbsp;·&nbsp; DSP DISPLAY UNIT &nbsp;·&nbsp; MOB MOBILE UNIT &nbsp;·&nbsp; FNP FUNCTIONAL PROXY &nbsp;·&nbsp; ARC ARCHIVE UNIT &nbsp;·&nbsp; E1 MINIMAL · E2 LIGHT · E3 MODERATE · E4 STRONG · E5 CRITICAL &nbsp;·&nbsp; GFT GIFT · PUR PURCHASED · FND FOUND · INH INHERITED &nbsp;·&nbsp; ST STABLE · TR IN TRANSIT · STG STORAGE · DC DECOMMISSIONED &nbsp;·&nbsp; INT INTACT · WOR WORN · DMG DAMAGED · REP REPAIRED &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; CPU COMPANION UNIT &nbsp;·&nbsp; DSP DISPLAY UNIT &nbsp;·&nbsp; MOB MOBILE UNIT &nbsp;·&nbsp; FNP FUNCTIONAL PROXY &nbsp;·&nbsp; ARC ARCHIVE UNIT &nbsp;·&nbsp; E1 MINIMAL · E2 LIGHT · E3 MODERATE · E4 STRONG · E5 CRITICAL &nbsp;·&nbsp; GFT GIFT · PUR PURCHASED · FND FOUND · INH INHERITED &nbsp;·&nbsp; ST STABLE · TR IN TRANSIT · STG STORAGE · DC DECOMMISSIONED &nbsp;·&nbsp; INT INTACT · WOR WORN · DMG DAMAGED · REP REPAIRED</span>
+  </div>
+  <div style="padding:8px 28px;background:#e8e6e0;border-bottom:0.5px solid #d0c8bc;font-size:9px;color:#9a9080;letter-spacing:0.08em;line-height:1.7;">
+    Each square represents a registered resident. The colors and proportions within each square directly reflect the actual colors present on that object — and the area each color occupies corresponds to how dominant that color is on the resident itself.
+  </div>
+  <div class="trow" id="trow"></div>
+  <div class="cols" id="cols"></div>
+</div>
+<script>
+const TYPES=[
+  {key:"CPU",name:"COMPANION UNIT",  color:"#c8a870",desc:"Provides emotional support; typically remains in close proximity to the user."},
+  {key:"DSP",name:"DISPLAY UNIT",    color:"#9b8ecf",desc:"Primarily exists for visual presence; rarely handled; spatially fixed."},
+  {key:"MOB",name:"MOBILE UNIT",     color:"#c87878",desc:"Designed for portability; frequently carried or attached to personal items."},
+  {key:"FNP",name:"FUNCTIONAL PROXY",color:"#78b890",desc:"Performs a practical function while retaining emotional significance."},
+  {key:"ARC",name:"ARCHIVE UNIT",    color:"#888480",desc:"No longer in active use; preserved for its memory value."},
+];
+const SN={ST:"STABLE",AC:"ACTIVE",TR:"IN TRANSIT",STG:"STORAGE",ATC:"ACTIVE (CARRIED)",ACT:"ACTIVE",DC:"DECOMMISSIONED",MS:"MISPLACED"};
+const ON={GFT:"GIFT",PUR:"PURCHASED",FND:"FOUND",INH:"INHERITED",EXC:"EXCHANGED"};
+const CN={INT:"INTACT",WOR:"WORN",DMG:"DAMAGED",REP:"REPAIRED"};
+const TN={CPU:"COMPANION UNIT",DSP:"DISPLAY UNIT",MOB:"MOBILE UNIT",FNP:"FUNCTIONAL PROXY",ARC:"ARCHIVE UNIT"};
+
+function p(style){const e=document.createElement("div");e.style.cssText="position:absolute;"+style;return e;}
+
+// draw functions use EXACT colors extracted from reference image pixels
+const RES=[
+  // ── CPU COMPANION UNIT ──
+  {id:"CPU-01",type:"CPU",evi:"E2",origin:"PUR",status:"STG",loc:"Zone B",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#bbae9b;"));
+     el.appendChild(p("bottom:20%;left:18%;width:30%;height:13%;background:#b2d577;"));
+   }},
+  {id:"CPU-02",type:"CPU",evi:"E3",origin:"PUR",status:"STG",loc:"Zone B",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#fafae2;"));
+     el.appendChild(p("top:0;bottom:0;left:24%;width:5%;background:#c7ebfb;"));
+   }},
+  {id:"CPU-03",type:"CPU",evi:"E3",origin:"PUR",status:"STG",loc:"Zone B",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#c7edfa;"));
+     el.appendChild(p("top:16%;left:13%;width:22%;height:22%;background:#f55b5b;"));
+     el.appendChild(p("top:26%;left:23%;width:20%;height:20%;background:#f5b868;"));
+   }},
+  {id:"CPU-04",type:"CPU",evi:"E4",origin:"PUR",status:"STG",loc:"Zone B",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#3c4544;"));
+     el.appendChild(p("bottom:22%;left:14%;right:14%;height:7%;background:#e3e3e3;"));
+   }},
+  {id:"CPU-05",type:"CPU",evi:"E5",origin:"GFT",status:"ST",loc:"Zone C",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#554432;"));
+     el.appendChild(p("top:8%;left:20%;right:8%;bottom:8%;background:#f3dcbd;"));
+   }},
+  {id:"CPU-06",type:"CPU",evi:"E3",origin:"PUR",status:"AC",loc:"Zone A",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#cce5ea;"));
+     el.appendChild(p("top:40%;left:14%;right:30%;height:8%;background:#ff9e0f;"));
+   }},
+  {id:"CPU-07",type:"CPU",evi:"E2",origin:"PUR",status:"STG",loc:"Zone D",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#e7ccd3;"));
+     el.appendChild(p("top:10%;right:10%;width:36%;height:36%;background:#f2d3b4;"));
+   }},
+  {id:"CPU-08",type:"CPU",evi:"E4",origin:"PUR",status:"STG",loc:"Zone D",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#fef7cb;"));
+     el.appendChild(p("top:25%;left:25%;width:42%;height:42%;background:#ffd950;"));
+   }},
+
+  // ── DSP DISPLAY UNIT ──
+  {id:"DSP-01",type:"DSP",evi:"E2",origin:"PUR",status:"STG",loc:"Zone B",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#e7ccd3;"));
+     el.appendChild(p("top:10%;right:10%;width:22%;bottom:10%;background:#f2d3b4;"));
+   }},
+  {id:"DSP-02",type:"DSP",evi:"E2",origin:"PUR",status:"STG",loc:"Zone C",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#7c7b79;"));
+     el.appendChild(p("top:36%;left:0;right:0;height:22%;background:#78a1e1;"));
+     el.appendChild(p("top:14%;left:18%;width:9%;bottom:14%;background:#f2d3b4;"));
+   }},
+  {id:"DSP-03",type:"DSP",evi:"E3",origin:"GFT",status:"STG",loc:"Zone C",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#c9c9c9;"));
+     el.appendChild(p("top:8%;right:8%;width:46%;height:46%;background:#76a6d6;"));
+     el.appendChild(p("top:36%;right:0;width:52%;height:14%;background:#603f86;"));
+   }},
+  {id:"DSP-04",type:"DSP",evi:"E2",origin:"PUR",status:"STG",loc:"Zone B",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#dbdbdb;"));
+     el.appendChild(p("top:22%;left:0;right:0;height:16%;background:#303030;"));
+     el.appendChild(p("top:54%;left:0;right:0;height:16%;background:#303030;"));
+   }},
+  {id:"DSP-05",type:"DSP",evi:"E3",origin:"PUR",status:"ST",loc:"Zone E",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#f9e7e7;"));
+     el.appendChild(p("bottom:0;left:0;right:0;height:40%;background:#e0daca;"));
+     el.appendChild(p("bottom:40%;left:14%;width:14%;height:12%;background:#f8f8f4;"));
+   }},
+  {id:"DSP-06",type:"DSP",evi:"E2",origin:"GFT",status:"STG",loc:"Zone D",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#fef7cb;"));
+     el.appendChild(p("top:25%;left:26%;width:40%;height:40%;background:#ffd950;"));
+   }},
+  {id:"DSP-07",type:"DSP",evi:"E3",origin:"PUR",status:"ST",loc:"Zone D",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#b1e2ff;"));
+     el.appendChild(p("top:10%;right:8%;width:32%;bottom:10%;background:#7cc887;"));
+   }},
+  {id:"DSP-08",type:"DSP",evi:"E2",origin:"GFT",status:"STG",loc:"Zone D",cond:"INT",
+   draw(el){
+     el.appendChild(p("inset:0;background:#faf7e6;"));
+     el.appendChild(p("top:12%;left:0;right:0;height:32%;background:#fbd9d8;"));
+     el.appendChild(p("bottom:10%;left:10%;width:24%;height:22%;background:#806c54;"));
+   }},
+
+  // ── MOB MOBILE UNIT ──
+  {id:"MOB-01",type:"MOB",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#cf0038;"));
+     el.appendChild(p("top:8%;left:8%;right:46%;bottom:8%;background:#f7f7f7;"));
+     el.appendChild(p("top:8%;right:8%;left:56%;bottom:8%;background:#6fa5ff;"));
+   }},
+  {id:"MOB-02",type:"MOB",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#b0efff;"));
+     el.appendChild(p("top:16%;right:16%;width:30%;height:30%;background:#dcebfe;"));
+   }},
+  {id:"MOB-03",type:"MOB",evi:"E4",origin:"PUR",status:"ACT",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#767475;"));
+     el.appendChild(p("top:20%;left:20%;width:36%;height:22%;background:#afa081;"));
+     el.appendChild(p("top:46%;left:8%;right:8%;height:22%;background:#576cd5;"));
+   }},
+  {id:"MOB-04",type:"MOB",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#f1d9fd;"));
+     el.appendChild(p("top:35%;left:50%;right:8%;height:14%;background:#fedaba;"));
+   }},
+  {id:"MOB-05",type:"MOB",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#fbd9d8;"));
+     el.appendChild(p("top:8%;left:8%;right:8%;bottom:36%;background:#faf7e6;"));
+     el.appendChild(p("bottom:10%;left:10%;width:18%;height:28%;background:#806c54;"));
+   }},
+  {id:"MOB-06",type:"MOB",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#afedd6;"));
+     el.appendChild(p("top:10%;left:10%;right:10%;bottom:36%;background:#fbf6d0;"));
+     el.appendChild(p("bottom:10%;left:38%;width:14%;height:32%;background:#feef94;"));
+   }},
+  {id:"MOB-07",type:"MOB",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#72b2f2;"));
+     el.appendChild(p("top:10%;left:10%;width:34%;height:34%;background:#ffd350;"));
+     el.appendChild(p("bottom:10%;right:10%;width:28%;height:28%;background:#ffbdeb;"));
+   }},
+  {id:"MOB-08",type:"MOB",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#b0efff;"));
+     el.appendChild(p("top:8%;left:8%;width:36%;height:36%;background:#ff8ee3;"));
+     el.appendChild(p("bottom:8%;right:8%;width:32%;height:32%;background:#efe000;"));
+   }},
+
+  // ── FNP FUNCTIONAL PROXY (8 entries) ──
+  // FNP-01: blush/pink bg, tan rect top-right, warm grey rect bottom-left
+  {id:"FNP-01",type:"FNP",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#f9e7e7;"));
+     el.appendChild(p("top:8%;right:8%;width:44%;height:26%;background:#e0daca;"));
+     el.appendChild(p("bottom:8%;left:8%;width:44%;height:26%;background:#d9d7ca;"));
+   }},
+  // FNP-02: deep crimson bg, white rect center, cornflower blue strip left
+  {id:"FNP-02",type:"FNP",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#cf0038;"));
+     el.appendChild(p("top:10%;left:22%;right:10%;bottom:10%;background:#f7f7f7;"));
+     el.appendChild(p("top:10%;left:10%;width:10%;bottom:10%;background:#6fa5ff;"));
+   }},
+  // FNP-03: pale cyan/baby blue, small pale rect top-right
+  {id:"FNP-03",type:"FNP",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#b0efff;"));
+     el.appendChild(p("top:10%;right:10%;width:28%;height:22%;background:#dcebfe;"));
+   }},
+  // FNP-04: grey bg, tan/khaki sq, wide indigo/blue rect below
+  {id:"FNP-04",type:"FNP",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#767475;"));
+     el.appendChild(p("top:18%;left:22%;width:30%;height:22%;background:#afa081;"));
+     el.appendChild(p("top:46%;left:8%;right:8%;height:22%;background:#576cd5;"));
+   }},
+  // FNP-05: pale lavender/purple bg, small pink rect center-right
+  {id:"FNP-05",type:"FNP",evi:"E2",origin:"PUR",status:"ATC",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#f1d9fd;"));
+     el.appendChild(p("top:38%;left:52%;width:22%;height:14%;background:#fedaba;"));
+   }},
+  // FNP-06: pink/rose bg, cream/off-white rect, dark brown vertical strip
+  {id:"FNP-06",type:"FNP",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#fbd9d8;"));
+     el.appendChild(p("top:8%;left:8%;right:8%;bottom:36%;background:#faf7e6;"));
+     el.appendChild(p("bottom:10%;left:10%;width:16%;height:28%;background:#806c54;"));
+   }},
+  // FNP-07: warm brown bg, cream rect center, red sq top-right, steel blue strip left
+  {id:"FNP-07",type:"FNP",evi:"E2",origin:"PUR",status:"ATC",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#815b48;"));
+     el.appendChild(p("top:28%;left:22%;right:8%;bottom:12%;background:#faf7e6;"));
+     el.appendChild(p("top:10%;right:8%;width:28%;height:26%;background:#ef1000;"));
+     el.appendChild(p("top:50%;left:8%;width:12%;bottom:12%;background:#759ebc;"));
+   }},
+  // FNP-08: sage/mint green bg, large white arch shape (door/window cutout), pink sq top-right
+  {id:"FNP-08",type:"FNP",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#c4ddbf;"));
+     el.appendChild(p("top:22%;left:20%;right:20%;bottom:0;background:#ffffff;"));
+     el.appendChild(p("top:8%;right:8%;width:22%;height:22%;background:#f1c5d6;"));
+   }},
+
+  // ── ARC ARCHIVE UNIT (7 entries) ──
+  // ARC-01: off-white bg, thin dark strip left, orange sq center-right
+  {id:"ARC-01",type:"ARC",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#f0ede4;"));
+     el.appendChild(p("top:0;bottom:0;left:10%;width:5%;background:#404040;"));
+     el.appendChild(p("top:26%;right:14%;width:28%;height:28%;background:#e07830;"));
+   }},
+  // ARC-02: pink bg, cream/off-white large rect, small tan sq inside
+  {id:"ARC-02",type:"ARC",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#f0c8c8;"));
+     el.appendChild(p("top:10%;left:10%;right:10%;bottom:10%;background:#e8d8b0;"));
+     el.appendChild(p("top:20%;left:20%;width:22%;height:22%;background:#d0b888;"));
+   }},
+  // ARC-03: sky blue bg, yellow/gold large sq, pink/mauve sq overlapping lower-right
+  {id:"ARC-03",type:"ARC",evi:"E3",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#78b8e0;"));
+     el.appendChild(p("top:12%;left:12%;width:48%;height:48%;background:#e8c830;"));
+     el.appendChild(p("top:40%;right:8%;width:32%;height:32%;background:#e888a8;"));
+   }},
+  // ARC-04: sky blue bg, yellow sq bottom-left, hot-pink sq top-right
+  {id:"ARC-04",type:"ARC",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#a8d4ec;"));
+     el.appendChild(p("bottom:14%;left:8%;width:30%;height:30%;background:#e8c020;"));
+     el.appendChild(p("top:8%;right:8%;width:24%;height:24%;background:#e82070;"));
+   }},
+  // ARC-05: deep teal bg, pink/salmon horizontal bar center
+  {id:"ARC-05",type:"ARC",evi:"E3",origin:"PUR",status:"STG",loc:"Zone B",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#30a8a0;"));
+     el.appendChild(p("top:38%;left:8%;right:8%;height:18%;background:#e898b0;"));
+   }},
+  // ARC-06: pale mint/green bg, darker green vertical strip, tall thin rect
+  {id:"ARC-06",type:"ARC",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#d0f0d8;"));
+     el.appendChild(p("top:0;bottom:0;left:8%;width:16%;background:#a8e030;"));
+     el.appendChild(p("top:10%;left:28%;width:18%;bottom:10%;background:#40a040;"));
+   }},
+  // ARC-07: purple/violet bg, green vertical strip center, pink lower-right
+  {id:"ARC-07",type:"ARC",evi:"E2",origin:"PUR",status:"TR",loc:"Zone E",cond:"WOR",
+   draw(el){
+     el.appendChild(p("inset:0;background:#c0b8d8;"));
+     el.appendChild(p("top:0;bottom:0;left:36%;width:22%;background:#7040c0;"));
+     el.appendChild(p("bottom:0;left:58%;right:8%;height:52%;background:#e898c8;"));
+   }},
+];
+
+function buildHover(r){
+  const h=document.createElement("div");
+  h.className="hp";
+  const eN=parseInt(r.evi.replace("E",""));
+  const dots=[1,2,3,4,5].map(n=>`<span class="hdot ${n<=eN?"on":""}"></span>`).join("");
+  h.innerHTML=`<div class="h-id">INTRA-${r.id}</div><div class="h-type">${TN[r.type]||r.type}</div><div class="h-fields"><div class="h-row"><span class="h-k">EVI</span><span class="h-v"><span class="h-dots">${dots}</span></span></div><div class="h-row"><span class="h-k">ORIGIN</span><span class="h-v">${ON[r.origin]||r.origin}</span></div><div class="h-row"><span class="h-k">STATUS</span><span class="h-v">${SN[r.status]||r.status}</span></div><div class="h-row"><span class="h-k">LOC</span><span class="h-v">${r.loc.toUpperCase()}</span></div><div class="h-row"><span class="h-k">COND</span><span class="h-v">${CN[r.cond]||r.cond}</span></div></div>`;
+  return h;
+}
+
+function build(){
+  const trow=document.getElementById("trow");
+  const cols=document.getElementById("cols");
+  TYPES.forEach(t=>{
+    const th=document.createElement("div");
+    th.className="th";
+    th.innerHTML=`<div class="th-code">${t.key}</div><div class="th-name">${t.name}</div><div class="th-desc">${t.desc}</div><div class="th-bar" style="background:${t.color}"></div>`;
+    trow.appendChild(th);
+    const col=document.createElement("div");
+    col.className="col";
+    RES.filter(r=>r.type===t.key).forEach(r=>{
+      const wrap=document.createElement("div");
+      wrap.className="sq-wrap";
+      const sq=document.createElement("div");
+      sq.className="sq";
+      r.draw(sq);
+      wrap.appendChild(sq);
+      wrap.appendChild(buildHover(r));
+      col.appendChild(wrap);
+    });
+    cols.appendChild(col);
+  });
+}
+
+const bids=["b0","b1","b2","b3","b4","b5","b6","b7","b8","b9","b10","b11"];
+let t=150;
+bids.forEach((id,i)=>{
+  setTimeout(()=>{document.getElementById(id)?.classList.add("on");},t);
+  t+=i<3?90:i<9?180:380;
+});
+setTimeout(()=>{
+  document.getElementById("boot").classList.add("out");
+  document.getElementById("app").classList.add("on");
+  build();
+},t+600);
+</script>
+
+<!-- ABOUT POPUP -->
+<div id="about" style="display:none;position:fixed;inset:0;background:rgba(40,34,28,0.5);z-index:300;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#f0ede6;width:420px;max-width:90vw;padding:2.5rem;border:0.5px solid #c8c4bc;font-family:'Space Mono',monospace;position:relative;">
+    <button onclick="document.getElementById('about').style.display='none'" style="position:absolute;top:16px;right:16px;background:none;border:none;font-family:'Space Mono',monospace;font-size:11px;color:#9a9080;cursor:pointer;letter-spacing:0.1em;">✕ CLOSE</button>
+    <div style="font-size:9px;color:#9a9080;letter-spacing:0.12em;margin-bottom:6px;">ABOUT THIS PAGE</div>
+    <div style="font-size:15px;font-weight:700;color:#3d3830;letter-spacing:0.15em;margin-bottom:1.5rem;">INTRA</div>
+    <div style="font-size:10px;color:#3d3830;letter-spacing:0.06em;line-height:1.9;margin-bottom:1rem;">
+      INTRA is a school project by <span style="font-weight:700;">Yue Xu</span> — a speculative world built around the systematic classification of emotionally significant everyday objects.
+    </div>
+    <div style="font-size:10px;color:#5a5248;letter-spacing:0.06em;line-height:1.9;margin-bottom:1rem;">
+      Every object that holds emotional value — a gift, a worn-out keychain, a childhood toy — is treated as a registered resident within a domestic system. Each resident is assigned a structured identity across six fields: Type, Emotion Value Index, Origin, Status, Location, and Condition.
+    </div>
+    <div style="font-size:10px;color:#5a5248;letter-spacing:0.06em;line-height:1.9;margin-bottom:1.5rem;">
+      This page is the digital registry — a living archive where each square represents one resident. The system operates somewhere between bureaucracy and intimacy, where meaning emerges through classification rather than narrative.
+    </div>
+    <div style="border-top:0.5px solid #d0c8bc;padding-top:1rem;">
+      <div style="font-size:9px;color:#9a9080;letter-spacing:0.1em;line-height:1.9;">
+        SYSTEM ID: INTRA-0 · EDITION 01 · 2026<br>
+        GRAPHIC DESIGN · TYPOGRAPHIC ARTIFACTS
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
